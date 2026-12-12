@@ -7,7 +7,7 @@
 // ============================================================================
 
 window.SONFORM_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: '',
+  SUPABASE_URL: 'https://zdcthtfbsslxkiawzrhs.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_4INmF-WLwFc-V4BLaTfDNA_QzxXNYKm',
   TOSS_CLIENT_KEY: '',
 };
