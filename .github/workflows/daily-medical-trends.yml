@@ -1,0 +1,40 @@
+name: Daily Medical Trends Update
+
+on:
+  schedule:
+    # Runs daily at 00:00 UTC = 09:00 KST
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-trends:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch daily YouTube medical trends & merge social feed
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 scripts/fetch_medical_trends.py
+
+      - name: Commit updated data/trends.json if changed
+        run: |
+          if git diff --quiet data/trends.json; then
+            echo "No changes to data/trends.json"
+            exit 0
+          fi
+          git config user.name "sonform-trends-bot"
+          git config user.email "bot@sonform.kr"
+          git add data/trends.json
+          git commit -m "chore(trends): update daily medical video rankings"
+          git push

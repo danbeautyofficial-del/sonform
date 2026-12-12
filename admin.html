@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>손폼 관리자 — 상담문의 · 결제 · 회원 관리</title>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body class="admin-body">
+  <!-- Secure Admin Auth Gate (Supabase Auth + DB Role Check) -->
+  <div class="admin-gate" id="adminGate">
+    <div class="admin-gate__card">
+      <div class="admin-gate__brand">
+        <span class="brand__mark" aria-hidden="true"><span class="brand__play"></span></span>
+        <div class="brand__text">
+          <span class="brand__ko">손폼</span>
+          <span class="brand__en">SONFORM ADMIN</span>
+        </div>
+      </div>
+
+      <h1 class="admin-gate__title">관리자 보안 로그인</h1>
+      <p class="admin-gate__desc">
+        DB에서 <strong>admin 권한</strong>이 부여된 계정으로만 접속할 수 있습니다.
+      </p>
+
+      <form class="admin-gate__form" id="adminLoginForm">
+        <div class="form-field">
+          <label for="adminEmail">관리자 이메일</label>
+          <input
+            type="email"
+            id="adminEmail"
+            placeholder="admin@sonform.kr"
+            autocomplete="email"
+            required
+          />
+        </div>
+        <div class="form-field">
+          <label for="adminPassword">비밀번호</label>
+          <input
+            type="password"
+            id="adminPassword"
+            placeholder="비밀번호 입력"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <p class="form-error" id="adminLoginError" role="alert"></p>
+        <button type="submit" class="btn btn--primary btn--full btn--lg" id="adminLoginBtn">
+          관리자 로그인
+        </button>
+      </form>
+
+      <div class="admin-gate__hint">
+        비밀번호는 코드에 저장되지 않으며, <strong>Supabase Auth + RLS</strong>로 보호됩니다.<br />
+        관리자 지정 방법은 <code>SETUP_SECURITY_GUIDE.md</code>를 참고하세요.
+      </div>
+
+      <a href="index.html" class="admin-gate__back">← 손폼 홈페이지로 돌아가기</a>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard App -->
+  <div class="admin-app is-hidden" id="adminApp">
+    <header class="admin-header">
+      <div class="container admin-header__inner">
+        <div class="admin-header__left">
+          <a href="index.html" class="brand" aria-label="손폼 홈페이지로 이동">
+            <span class="brand__mark brand__mark--sm" aria-hidden="true"><span class="brand__play"></span></span>
+            <span class="brand__text">
+              <span class="brand__ko">손폼</span>
+              <span class="brand__en">SECURE ADMIN</span>
+            </span>
+          </a>
+        </div>
+
+        <div class="admin-header__right">
+          <span class="user-pill" id="adminIdentityPill">관리자</span>
+          <a href="index.html" class="btn btn--outline btn--sm">홈페이지 ↗</a>
+          <button type="button" class="btn btn--ghost btn--sm" id="adminLogoutBtn">로그아웃</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container admin-main">
+      <div class="admin-notice">
+        <span class="admin-notice__badge">SUPABASE RLS PROTECTED</span>
+        <p>
+          PostgreSQL <strong>Row Level Security</strong>와 서버 결제 검증이 적용된 실시간 운영 콘솔입니다.
+          외부 고객이 접수한 모든 상담문의·결제 내역·회원가입 데이터가 안전하게 동기화됩니다.
+        </p>
+      </div>
+
+      <!-- KPI Cards -->
+      <section class="kpi-grid" aria-label="핵심 지표 요약">
+        <article class="kpi-card">
+          <span class="kpi-card__label">전체 상담문의</span>
+          <strong class="kpi-card__value" id="kpiTotalInquiries">0</strong>
+          <span class="kpi-card__sub">누적 접수 건수</span>
+        </article>
+        <article class="kpi-card kpi-card--accent">
+          <span class="kpi-card__label">미확인 신규 문의</span>
+          <strong class="kpi-card__value" id="kpiNewInquiries">0</strong>
+          <span class="kpi-card__sub">빠른 회신 필요</span>
+        </article>
+        <article class="kpi-card kpi-card--dark">
+          <span class="kpi-card__label">결제 완료 누적액</span>
+          <strong class="kpi-card__value" id="kpiPaidRevenue">0원</strong>
+          <span class="kpi-card__sub" id="kpiPaidCount">완료 0건</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-card__label">가격 열람 회원</span>
+          <strong class="kpi-card__value" id="kpiTotalUsers">0</strong>
+          <span class="kpi-card__sub">무료가입 잠재고객</span>
+        </article>
+      </section>
+
+      <!-- Main Tabs -->
+      <div class="admin-tabs-bar">
+        <div class="admin-tabs" role="tablist">
+          <button type="button" class="admin-tab is-active" data-admin-tab="inquiries" role="tab" aria-selected="true">
+            상담문의 <span class="admin-tab__count" id="tabCountInquiries">0</span>
+          </button>
+          <button type="button" class="admin-tab" data-admin-tab="payments" role="tab" aria-selected="false">
+            결제 내역 <span class="admin-tab__count" id="tabCountPayments">0</span>
+          </button>
+          <button type="button" class="admin-tab" data-admin-tab="users" role="tab" aria-selected="false">
+            가입 회원 <span class="admin-tab__count" id="tabCountUsers">0</span>
+          </button>
+        </div>
+
+        <div class="admin-toolbar-actions">
+          <button type="button" class="btn btn--outline btn--sm" id="refreshBtn">새로고침</button>
+          <button type="button" class="btn btn--dark btn--sm" id="exportCsvBtn">CSV 다운로드</button>
+        </div>
+      </div>
+
+      <!-- Panel 1: Inquiries -->
+      <section class="admin-panel" id="panelInquiries">
+        <div class="filter-bar">
+          <div class="status-filters" role="group" aria-label="상태 필터">
+            <button type="button" class="filter-chip is-active" data-status-filter="all">전체</button>
+            <button type="button" class="filter-chip" data-status-filter="new">신규 접수</button>
+            <button type="button" class="filter-chip" data-status-filter="in_progress">상담 진행중</button>
+            <button type="button" class="filter-chip" data-status-filter="done">완료</button>
+          </div>
+          <div class="search-box">
+            <input type="search" id="inquirySearch" placeholder="이름, 연락처, 상품명, 브랜드, 내용 검색..." />
+          </div>
+        </div>
+
+        <div class="inquiry-list" id="inquiryList"></div>
+      </section>
+
+      <!-- Panel 2: Orders & Payments -->
+      <section class="admin-panel is-hidden" id="panelPayments">
+        <div class="filter-bar">
+          <div class="search-box search-box--wide">
+            <input type="search" id="paymentSearch" placeholder="주문번호, 고객명, 연락처, 상품명 검색..." />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>주문일시</th>
+                <th>상태</th>
+                <th>주문번호</th>
+                <th>상품명</th>
+                <th>결제금액</th>
+                <th>고객명</th>
+                <th>연락처</th>
+                <th>영수증</th>
+              </tr>
+            </thead>
+            <tbody id="paymentTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Panel 3: Users -->
+      <section class="admin-panel is-hidden" id="panelUsers">
+        <div class="filter-bar">
+          <div class="search-box search-box--wide">
+            <input type="search" id="userSearch" placeholder="회원 이름, 이메일, 연락처, 관심 서비스 검색..." />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>가입일시</th>
+                <th>이름</th>
+                <th>권한</th>
+                <th>연락처</th>
+                <th>이메일</th>
+                <th>관심 서비스</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="adminToast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

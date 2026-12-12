@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>결제 실패/취소 — 손폼 SONFORM</title>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="pay-page">
+  <main class="pay-result">
+    <div class="pay-result__card">
+      <div class="pay-result__brand">
+        <span class="brand__mark brand__mark--sm" aria-hidden="true"><span class="brand__play"></span></span>
+        <span>손폼 SONFORM</span>
+      </div>
+
+      <div class="pay-result__icon">✕</div>
+      <h1 class="pay-result__title">결제가 완료되지 않았습니다</h1>
+      <p class="pay-result__desc" id="failMessage">결제가 취소되었거나 승인 과정에서 문제가 발생했습니다.</p>
+
+      <div class="pay-fail-code" id="failCodeBox"></div>
+
+      <div class="pay-result__actions">
+        <a href="index.html#pricing" class="btn btn--primary btn--md">다시 결제하기</a>
+        <a href="index.html" class="btn btn--outline btn--md">홈으로 돌아가기</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/pay-fail.js"></script>
+</body>
+</html>

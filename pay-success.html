@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>결제 확인 중 — 손폼 SONFORM</title>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+</head>
+<body class="pay-page">
+  <main class="pay-result">
+    <div class="pay-result__card" id="resultCard">
+      <div class="pay-result__brand">
+        <span class="brand__mark brand__mark--sm" aria-hidden="true"><span class="brand__play"></span></span>
+        <span>손폼 SONFORM</span>
+      </div>
+
+      <div class="pay-result__icon" id="statusIcon">⏳</div>
+      <h1 class="pay-result__title" id="statusTitle">결제 금액을 안전하게 검증하고 있습니다...</h1>
+      <p class="pay-result__desc" id="statusDesc">서버에서 주문 정보와 결제 승인을 최종 확인하는 중입니다. 창을 닫지 말고 잠시만 기다려 주세요.</p>
+
+      <dl class="pay-receipt is-hidden" id="receiptBox">
+        <div>
+          <dt>주문번호</dt>
+          <dd id="rcptOrderId">-</dd>
+        </div>
+        <div>
+          <dt>결제 상품</dt>
+          <dd id="rcptOrderName">-</dd>
+        </div>
+        <div>
+          <dt>결제 금액</dt>
+          <dd id="rcptAmount" class="is-strong">-</dd>
+        </div>
+        <div>
+          <dt>결제 수단</dt>
+          <dd id="rcptMethod">-</dd>
+        </div>
+        <div>
+          <dt>승인 일시</dt>
+          <dd id="rcptApprovedAt">-</dd>
+        </div>
+      </dl>
+
+      <div class="pay-result__actions" id="resultActions">
+        <a href="index.html" class="btn btn--outline btn--md">홈페이지로 돌아가기</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/pay-success.js"></script>
+</body>
+</html>

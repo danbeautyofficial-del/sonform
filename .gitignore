@@ -1,0 +1,12 @@
+# Secrets & Local Env (NEVER commit)
+.env
+.env.*
+!.env.example
+
+# Supabase local temp files
+supabase/.temp/
+.DS_Store
+._*
+__pycache__/
+*.pyc
+node_modules/
